@@ -1,18 +1,21 @@
-# Adaptive Landscape (Deskland) — pre-onboarding Play senza falsa certificazione
+# Adaptive Landscape — dichiarazioni Google Play (preparazione)
 
-Snapshot `ae76dea3af9e23dfd078107ad9ee40af2e7041ed`, checklist App Factory Google Play 09/12/2026, sez. 1–12. **BOOTSTRAP_ANDROID_ID_UNRESOLVED:** Flutter sorgente overlay senza android/ committato; scaffold e Live Wallpaper nativo generato da workflow
+Checklist PDF App Factory 09/12/2026, sez. 1–12; snapshot main `ae76dea3af9e23dfd078107ad9ee40af2e7041ed`.
 
-## Specificità
-- [ ] Live Wallpaper, rendering GPU, batteria e avvio in background: privacy/performance, service lifecycle e permessi effettivi nel manifest generato.
-- [ ] Riconciliare scene/asset, licenze font/shader, pacchetti e proprietà di terzi prima del listing.
-- [ ] Il Web preview e un APK QA generato non certificano la release Play né il pacchetto Android stabile.
+## Identità Android verificata da bootstrap
+- `BOOTSTRAP_LINUX_MAC.sh` e `BOOTSTRAP_WINDOWS.ps1` usano `flutter create --org it.riccardopinato --project-name adaptive_landscape`. `docs/RELEASE_PLAY_CHECKLIST.md` indica esplicitamente **`it.riccardopinato.adaptive_landscape`** come ID da congelare.
+- Il manifest contiene `AdaptiveWallpaperService` con `BIND_WALLPAPER` e setting Flutter; non è un `FOREGROUND_SERVICE` Android dichiarato. Il merged manifest del reale APK resta da verificare.
+- L'APK costruito con Flutter default potrebbe avere firma debug e **non va caricato su Play**.
 
-## Checklist comune finché non è definita una vera release Android
-- [ ] Fissare package ID, targetSdk e build di release verificabile, versione, firma e SHA AAB.
-- [ ] Inventariare SDK e merged manifest, consenso, rete, dati privati, backup, dati di localizzazione, cloud, annunci e Billing realmente presenti.
-- [ ] Scrivere/ospitare privacy policy HTTPS per app, accesso dentro l'app, Data Safety nel portale e cancellazione account dove applicabile.
-- [ ] Definire trader/merchant/fiscalità/contatti/paesi/prezzo tramite titolare e professionista.
-- [ ] Store listing veritiero, contenuti licenziati, icona e screenshot reali, test su device e Internal Testing / closed test secondo account.
-- [ ] Solo quando package e AAB diventano verificabili adottare Release Kit v1 con 14 gate senza promozioni PASS.
+## Obblighi specifici
+- [ ] Live Wallpaper: misurare GPU, consumo batteria, riavvio/OEM, compatibilità, accessibilità e privacy; test per scene reali su device.
+- [ ] Niente Deskland/GPL third-party assets o app/icone proprietarie senza autorizzazioni; verificare shader/grafica originale, font e licenze.
+- [ ] Non dichiarare dock/launcher, controllo Accessibility o media capture se sono studi esterni non integrati.
+- [ ] App final: targetSdk36, 16 KB con NDK/librerie native, package/firma, AAB e screenshot del wallpaper reale, non preview web.
 
-La registrazione STAGING.json NON è un manifest Release Kit, Play Console e signing non sono stati toccati.
+## Standard Store
+- [ ] Developer/trader/merchant, fiscalità, contatti, categoria, prezzo e paesi approvati dal titolare.
+- [ ] Privacy HTML HTTPS pubblica + link in-app, Data Safety sul vero AAB, merged permissions e SDK.
+- [ ] Play artwork e screenshot reali, test su device, Internal Testing e closed test se account lo richiede.
+
+Zero gate PASS; tutti i flag provvisori: {"accounts":false,"ads":false,"in_app_purchases":false,"cloud_sync":false,"foreground_service":false,"sensitive_permissions":false}.
