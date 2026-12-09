@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "record_type": "PLAY_ENROLLMENT_STAGE",
+  "repository": "riccardopinato/Adaptive-Landscape-Android",
+  "source_sha": "ae76dea3af9e23dfd078107ad9ee40af2e7041ed",
+  "status": "BOOTSTRAP_ANDROID_ID_UNRESOLVED",
+  "application_id": null,
+  "release_kit_version": null,
+  "release_authorized": false,
+  "store_certified": false,
+  "reason": "Flutter sorgente overlay senza android/ committato; scaffold e Live Wallpaper nativo generato da workflow",
+  "owner_required": [
+    "Approve Android package identity and release scope",
+    "Verify publisher/trader/merchant and public support",
+    "Approve publication only after Play tests and verified evidence"
+  ]
+}
