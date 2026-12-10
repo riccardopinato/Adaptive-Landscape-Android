@@ -19,3 +19,7 @@ Checklist PDF App Factory 09/12/2026, sez. 1–12; snapshot main `ae76dea3af9e23
 - [ ] Play artwork e screenshot reali, test su device, Internal Testing e closed test se account lo richiede.
 
 Zero gate PASS; tutti i flag provvisori: {"accounts":false,"ads":false,"in_app_purchases":false,"cloud_sync":false,"foreground_service":false,"sensitive_permissions":false}.
+
+## P2 — bozza scheda Store da sorgente (10/12/2026)
+
+`release-kit/PLAY_LISTING_DRAFT.md` contiene testi preliminari IT/EN relativi alle scene e alle funzioni correnti. Il riferimento nel manifest prova solo che il file esiste, **non** che la presentazione sia stata approvata o che il wallpaper Android coincida con l'anteprima Web. Persistono target/16 KB e QA fisica, privacy online, diritti d'autore, Store assets e Play Console. Gate `store_listing` invariato `NOT_VERIFIED`.
