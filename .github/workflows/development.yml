@@ -44,6 +44,46 @@ jobs:
       - name: Build smaller per-ABI internal release-mode APKs (not Play-signed)
         working-directory: generated_app
         run: flutter build apk --release --split-per-abi
+      - name: Checkout pinned Factory DEX inspector (evidence only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: riccardopinato/App-Factory-Core
+          ref: 0e05783c15be1537b01661ffe9474075190777fc
+          path: .factory-p2-dex
+          persist-credentials: false
+
+      - name: Inspect CI APK DEX and checksum (no Play authority)
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="generated_app/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk"
+          test -s "$APK"
+          mkdir -p build/p2-dex-evidence
+          python3 .factory-p2-dex/release-kit/v1/product-quality-2027/inspect_artifact.py "$APK" --kind app > build/p2-dex-evidence/dex-report.json
+          python3 - <<'PY'
+          import json, os, subprocess
+          from pathlib import Path
+          p = Path("build/p2-dex-evidence/dex-report.json")
+          report = json.loads(p.read_text(encoding="utf-8"))
+          assert report["authority"] == "SOURCE_ONLY_ESTIMATE_NOT_PLAY_VERIFIED"
+          assert report["compliance_status"] == "NOT_VERIFIED"
+          assert len(report["artifact_sha256"]) == 64
+          report["source_sha"] = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+          report["workflow_sha"] = os.environ["GITHUB_SHA"]
+          report["artifact_scope"] = "CI_INTERNAL_ARM64_RELEASE_APK_NOT_PLAY_SIGNED"
+          report["store_ready"] = False
+          p.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+          print("P2_LOCAL_DEX_BYTES", report["source_sha"], report["dex_uncompressed_bytes_local"])
+          PY
+
+      - name: Upload P2 DEX evidence (internal, non-certifying)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Deskland-P2-DEX-source-only-${{ github.sha }}
+          path: build/p2-dex-evidence/dex-report.json
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Build Web-only interactive editor preview
         working-directory: generated_app
         run: flutter build web --release --base-href /Adaptive-Landscape-Android/
