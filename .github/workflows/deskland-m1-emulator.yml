@@ -56,11 +56,24 @@ jobs:
         run: |
           test -s generated_app/build/app/outputs/flutter-apk/app-debug.apk
           sha256sum generated_app/build/app/outputs/flutter-apk/app-debug.apk
-      - name: Publish exact-build debug APK for device QA (NOT Play signed)
+      - name: Record debug APK metadata without retaining binary
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK=generated_app/build/app/outputs/flutter-apk/app-debug.apk
+          RECEIPT="$RUNNER_TEMP/deskland-debug-metadata.txt"
+          test -s "$APK"
+          {
+            echo "source_sha=$(git rev-parse HEAD)"
+            echo "apk_sha256=$(sha256sum "$APK" | awk '{print $1}')"
+            echo "apk_size_bytes=$(stat -c '%s' "$APK")"
+            echo "delivery=NOT_RETAINED"
+          } > "$RECEIPT"
+      - name: Upload debug source metadata only
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: deskland-m1-qa-debug-NOT-PLAY-SIGNED
-          path: generated_app/build/app/outputs/flutter-apk/app-debug.apk
+          name: deskland-m1-debug-source-metadata
+          path: ${{ runner.temp }}/deskland-debug-metadata.txt
           if-no-files-found: error
           retention-days: 14
       - name: Enable KVM
